@@ -1,6 +1,6 @@
 <%@ Page Language="VB" AutoEventWireup="true" MasterPageFile="~/Site.master" CodeBehind="Viewer.aspx.vb" Inherits="DXWebApplication1.Viewer" %>
 
-<%@ Register Assembly="DevExpress.XtraReports.v24.2.Web.WebForms, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Namespace="DevExpress.XtraReports.Web" TagPrefix="dx" %>
+<%@ Register Assembly="DevExpress.XtraReports.v26.2.Web.WebForms, Version=26.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Namespace="DevExpress.XtraReports.Web" TagPrefix="dx" %>
 
 <asp:Content ID="Content" ContentPlaceHolderID="MainContent" runat="server">
     <script type="text/html" id="slideshow">
@@ -11,22 +11,21 @@
     <script type="text/javascript">
         function customizeMenuAction(s, e) {
             var interval;
-            var selected = ko.observable(false);
-            e.Actions.push({
+            var slideShowAction = new DevExpress.Reporting.CustomAction({
                 text: "Run Slide Show",
                 imageTemplateName: "slideshow",
                 visible: true,
                 disabled: false,
-                selected: selected,
+                selected: false,
                 clickAction: function () {
-                    if (selected()) {
+                    if (slideShowAction.selected) {
                         clearInterval(interval);
-                        selected(false);
+                        slideShowAction.selected = false;
                         return;
                     }
                     var model = s.GetPreviewModel();
                     if (model) {
-                        selected(true);
+                        slideShowAction.selected = true;
                         interval = setInterval(function () {
                             var pageIndex = model.GetCurrentPageIndex();
                             model.GoToPage(pageIndex + 1);
@@ -34,6 +33,7 @@
                     }
                 }
             });
+            e.Actions.push(slideShowAction);
 
             var highlightEditingFieldsAction = e.GetById(DevExpress.Reporting.Viewer.ActionId.HighlightEditingFields);
             if (highlightEditingFieldsAction)
